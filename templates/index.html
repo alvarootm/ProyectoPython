@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Lista de tareas</title>
+    <title>Gestor de tareas</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
@@ -10,9 +10,53 @@
 
     <h1>Gestor de tareas</h1>
 
+    <!-- 📊 CONTADORES -->
+    <div class="mb-3">
+        <span class="badge bg-dark">Total: {{ total }}</span>
+        <span class="badge bg-warning text-dark">Pendientes: {{ pendientes }}</span>
+        <span class="badge bg-success">Completadas: {{ completadas }}</span>
+    </div>
+
     <a href="/crear" class="btn btn-primary mb-3">
         Nueva tarea
     </a>
+
+    <!-- 🔎 BUSQUEDA -->
+    <form method="GET" action="/" class="mb-3">
+
+        <input type="text"
+               name="busqueda"
+               placeholder="Buscar por título..."
+               value="{{ busqueda_actual or '' }}"
+               class="form-control w-25 d-inline">
+
+        <button class="btn btn-secondary">Buscar</button>
+
+    </form>
+
+    <!-- 🔽 FILTRO -->
+    <form method="GET" action="/" class="mb-3">
+
+        <select name="estado" class="form-select w-25" onchange="this.form.submit()">
+
+            <option value="Todos"
+                {% if not estado_actual or estado_actual == "Todos" %}selected{% endif %}>
+                Todos
+            </option>
+
+            <option value="Pendiente"
+                {% if estado_actual == "Pendiente" %}selected{% endif %}>
+                Pendiente
+            </option>
+
+            <option value="Completada"
+                {% if estado_actual == "Completada" %}selected{% endif %}>
+                Completada
+            </option>
+
+        </select>
+
+    </form>
 
     <table class="table table-striped">
 
@@ -21,15 +65,39 @@
             <th>Título</th>
             <th>Descripción</th>
             <th>Estado</th>
+            <th>Fecha</th>
+            <th>Hora</th>
+            <th>Acciones</th>
         </tr>
 
         {% for tarea in tareas %}
+
+        {% if tarea.estado == "Completada" %}
+        <tr class="table-success">
+        {% else %}
         <tr>
+        {% endif %}
+
             <td>{{ tarea.id }}</td>
             <td>{{ tarea.titulo }}</td>
             <td>{{ tarea.descripcion }}</td>
             <td>{{ tarea.estado }}</td>
+            <td>{{ tarea.fecha_creacion }}</td>
+            <td>{{ tarea.hora_creacion }}</td>
+
+            <td>
+                <a href="/editar/{{ tarea.id }}" class="btn btn-warning btn-sm">
+                    Editar
+                </a>
+
+                <a href="/eliminar/{{ tarea.id }}" class="btn btn-danger btn-sm"
+                   onclick="return confirm('¿Seguro que quieres eliminar esta tarea?')">
+                    Eliminar
+                </a>
+            </td>
+
         </tr>
+
         {% endfor %}
 
     </table>
